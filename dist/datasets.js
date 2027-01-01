@@ -37,13 +37,14 @@ exports.loadDataset = loadDataset;
 exports.getRegionalDataset = getRegionalDataset;
 const sync_1 = require("csv-parse/sync");
 const fs = __importStar(require("fs"));
+const path = __importStar(require("path"));
 /**
  * Loads dataset from file path (CSV or JSONL)
  * @param path - Absolute or relative path to dataset file
  * @returns Validated dataset
  */
-async function loadDataset(path) {
-    const absPath = path.isAbsolute(path) ? path : path.resolve(process.cwd(), path);
+async function loadDataset(filePath) {
+    const absPath = path.isAbsolute(filePath) ? filePath : path.resolve(process.cwd(), filePath);
     if (!fs.existsSync(absPath)) {
         throw new Error(`Dataset not found: ${absPath}`);
     }
@@ -77,7 +78,7 @@ async function loadDataset(path) {
     return {
         rows,
         meta: {
-            name: path.basename(path),
+            name: path.basename(filePath),
             totalRows: rows.length,
             format: ext === '.csv' ? 'csv' : 'jsonl',
         },
