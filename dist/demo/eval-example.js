@@ -35,21 +35,50 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 const runner_1 = require("../src/runner");
+const fs = __importStar(require("fs"));
+const os = __importStar(require("os"));
 const path = __importStar(require("path"));
+/**
+ * Browsers block fetch() on file:// pages, so embed the report in a copy of the viewer.
+ */
+function writeReportPage() {
+    const template = fs.readFileSync(path.join(process.cwd(), 'demo', 'report-viewer.html'), 'utf8');
+    const report = fs.readFileSync(path.join(process.cwd(), 'quickbench-report.json'), 'utf8');
+    const data = `<script>window.QUICKBENCH_REPORT = ${report.replace(/</g, '\\u003c')};</script>`;
+    const pagePath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'quickbench-')), 'report.html');
+    fs.writeFileSync(pagePath, template.replace('</head>', () => `${data}\n</head>`));
+    return pagePath;
+}
 async function main() {
     console.log('🧪 Quickbench Demo - Sentiment Classification');
     console.log('Dataset: demo/dataset-sample.csv (10 examples)');
     const datasetPath = path.join(process.cwd(), 'demo', 'dataset-sample.csv');
     const agent = (0, runner_1.createMockAgent)();
+    const signingKey = process.env.QUICKBENCH_SIGNING_KEY;
+    if (!signingKey)
+        throw new Error('Set QUICKBENCH_SIGNING_KEY before running the demo.');
     const result = await (0, runner_1.runEvaluation)({
         agent,
         datasetPath,
-        agentName: 'sentiment-mock-v1'
+        agentName: 'sentiment-mock-v1',
+        signingKey
     });
     console.log('\n✅ Evaluation complete! Signed report generated.');
     console.log('📊 Accuracy:', result.scores.accuracy.toFixed(3));
     console.log('⏱️  Mean Latency:', result.scores.latency.mean.toFixed(0), 'ms');
     console.log('⚖️  Fairness (DP):', result.scores.fairness.demographicParity.toFixed(3));
+    const pagePath = writeReportPage();
+    console.log('\n🌐 Opening interactive chart:', pagePath);
+    try {
+        const { default: open } = await Promise.resolve().then(() => __importStar(require('open')));
+        await open(pagePath);
+    }
+    catch {
+        console.log('Could not open a browser. Open the file above to see the chart.');
+    }
 }
-main().catch(console.error);
+main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});
 //# sourceMappingURL=eval-example.js.map

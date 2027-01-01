@@ -34,19 +34,29 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.signReport = signReport;
+exports.verifyReport = verifyReport;
 exports.generateReport = generateReport;
 const crypto = __importStar(require("crypto"));
 const yaml = __importStar(require("js-yaml"));
+const fs = __importStar(require("fs"));
+function resolveSigningKey(secretKey) {
+    const key = secretKey ?? process.env.QUICKBENCH_SIGNING_KEY;
+    if (!key || key.length < 16) {
+        throw new Error('A signing key is required. Pass secretKey or set QUICKBENCH_SIGNING_KEY to at least 16 characters.');
+    }
+    return key;
+}
 /**
- * Signs evaluation result for reproducibility and tamper-proofing
- * Uses HMAC-SHA256 with secret key (capkit integration placeholder)
- * @param report - Raw report data
- * @param secretKey - HMAC secret (default: project-derived)
+ * Signs an evaluation result for reproducibility and tamper evidence.
+ *
+ * A caller must supply the signing key explicitly or through
+ * QUICKBENCH_SIGNING_KEY. Quickbench never ships a shared default secret.
  */
-async function signReport(report, secretKey = 'quickbench-mvp-key') {
-    const reportStr = JSON.stringify(report, null, 2);
+async function signReport(report, secretKey) {
+    const key = resolveSigningKey(secretKey);
+    const reportStr = JSON.stringify(report);
     const signature = crypto
-        .createHmac('sha256', secretKey)
+        .createHmac('sha256', key)
         .update(reportStr)
         .digest('hex');
     const signed = {
@@ -54,7 +64,6 @@ async function signReport(report, secretKey = 'quickbench-mvp-key') {
         signature,
         timestamp: new Date().toISOString(),
     };
-    // YAML output for humans
     const yamlReport = yaml.dump({
         scores: report.scores,
         metadata: report.metadata,
@@ -63,12 +72,26 @@ async function signReport(report, secretKey = 'quickbench-mvp-key') {
     console.log('\n=== Quickbench Signed Report ===');
     console.log(yamlReport);
     console.log('================================');
-    // JSON backup
-    require('fs').writeFileSync('quickbench-report.json', JSON.stringify(signed, null, 2));
+    fs.writeFileSync('quickbench-report.json', JSON.stringify(signed, null, 2));
     return signed;
 }
 /**
- * Convenience: generate standalone report from results
+ * Verifies a signed report against the same caller-controlled secret.
+ */
+function verifyReport(signed, secretKey) {
+    const key = resolveSigningKey(secretKey);
+    const reportStr = JSON.stringify(signed.report);
+    const expected = crypto
+        .createHmac('sha256', key)
+        .update(reportStr)
+        .digest('hex');
+    const supplied = Buffer.from(signed.signature, 'hex');
+    const expectedBuffer = Buffer.from(expected, 'hex');
+    return supplied.length === expectedBuffer.length &&
+        crypto.timingSafeEqual(supplied, expectedBuffer);
+}
+/**
+ * Convenience: generate standalone report from results.
  */
 function generateReport(result) {
     return yaml.dump({

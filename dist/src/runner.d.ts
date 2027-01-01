@@ -1,6 +1,6 @@
 import { Dataset } from './datasets';
 /**
- * Evaluation metrics collected during benchmarking
+ * Evaluation metrics collected during benchmarking.
  */
 export interface EvaluationMetrics {
     accuracy: number;
@@ -14,7 +14,7 @@ export interface EvaluationMetrics {
     };
 }
 /**
- * Complete evaluation result
+ * Complete evaluation result.
  */
 export interface EvaluationResult {
     scores: EvaluationMetrics;
@@ -24,6 +24,7 @@ export interface EvaluationResult {
         expected: string;
         latency: number;
         correct: boolean;
+        metadata?: Record<string, unknown>;
     }>;
     metadata: {
         dataset: string;
@@ -32,28 +33,14 @@ export interface EvaluationResult {
         agent: string;
     };
 }
-/**
- * Agent function signature - input -> output
- */
 export type AgentFunction = (input: string) => Promise<string> | string;
-/**
- * Evaluation options
- */
 export interface RunEvaluationOptions {
     agent: AgentFunction;
     datasetPath?: string;
     dataset?: Dataset;
     agentName?: string;
+    signingKey?: string;
 }
-/**
- * Runs complete evaluation of agent against dataset
- * @param options - Evaluation configuration
- * @returns Signed evaluation result
- */
 export declare function runEvaluation(options: RunEvaluationOptions): Promise<EvaluationResult>;
-/**
- * Creates a simple mock agent for demos
- * Binary classifier: returns "positive" or "negative" based on keyword heuristics
- */
 export declare function createMockAgent(): AgentFunction;
 //# sourceMappingURL=runner.d.ts.map

@@ -5,7 +5,22 @@ Stop guessing if your agent works. Run reproducible, sovereign evaluations **loc
 ## 🚀 Quick Start (2 minutes)
 
 ```bash
-npm install github:iamGodofall/quickbench
+git clone https://github.com/iamGodofall/quickbench.git
+cd quickbench
+npm install
+```
+
+Set your own signing key (at least 16 characters), then run the demo:
+
+```bash
+# macOS / Linux
+export QUICKBENCH_SIGNING_KEY="$(node -p "require('crypto').randomBytes(32).toString('hex')")"
+npm run demo
+```
+
+```powershell
+# Windows PowerShell
+$env:QUICKBENCH_SIGNING_KEY = node -p "require('crypto').randomBytes(32).toString('hex')"
 npm run demo
 ```
 
@@ -22,6 +37,10 @@ npm run demo
 
 ## 📖 Full Usage
 
+```bash
+npm install github:iamGodofall/quickbench
+```
+
 ```typescript
 import { runEvaluation, createMockAgent } from 'quickbench';
 import { loadDataset } from 'quickbench';
@@ -29,7 +48,10 @@ import { loadDataset } from 'quickbench';
 const agent = (input: string) => 'your agent logic';
 const dataset = await loadDataset('./my-data.csv');
 
-const result = await runEvaluation({ agent, dataset });
+// Required: 16+ characters. Keep it private; anyone who has it can forge reports.
+const signingKey = process.env.QUICKBENCH_SIGNING_KEY;
+
+const result = await runEvaluation({ agent, dataset, signingKey });
 console.log(result.scores.accuracy); // 0.87
 ```
 
@@ -40,12 +62,21 @@ console.log(result.scores.accuracy); // 0.87
 3. **No PII**: Metadata-only tracking
 4. **Deterministic**: Fixed seeds, reproducible
 
-## 🗂️ Dataset Format (CSV)
+## 🗂️ Dataset Format
+
+CSV, for inputs and expected outputs:
 
 ```csv
-input,expected,metadata
-"This is great!",positive,{"region":"en","demographic":"A"}
+input,expected
+"This is great!",positive
 "Awful service.",negative
+```
+
+JSONL, when you also need metadata (the fairness metric uses `demographic`):
+
+```jsonl
+{"input":"This is great!","expected":"positive","metadata":{"region":"en","demographic":"A"}}
+{"input":"Awful service.","expected":"negative","metadata":{"region":"en","demographic":"B"}}
 ```
 
 ## 🧪 Example Output

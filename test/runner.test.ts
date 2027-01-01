@@ -44,6 +44,24 @@ describe('runner', () => {
     expect(result.scores.fairness.demographicParity).toBe(0);
   });
 
+  test('published entry point requires a signing key and signs with it', async () => {
+    const published = require('..');
+    const options = { agent: createMockAgent(), dataset: getRegionalDataset('en-global') };
+    const savedKey = process.env.QUICKBENCH_SIGNING_KEY;
+    delete process.env.QUICKBENCH_SIGNING_KEY;
+
+    try {
+      await expect(published.runEvaluation(options)).rejects.toThrow(/signing key is required/i);
+
+      const result = await published.runEvaluation({ ...options, signingKey: TEST_KEY });
+      const signed = await published.signReport(result, TEST_KEY);
+      expect(published.verifyReport(signed, TEST_KEY)).toBe(true);
+      expect(published.verifyReport(signed, 'quickbench-other-signing-key')).toBe(false);
+    } finally {
+      if (savedKey !== undefined) process.env.QUICKBENCH_SIGNING_KEY = savedKey;
+    }
+  });
+
   test('rejects missing signing key instead of using a shared default', async () => {
     await expect(runEvaluation({
       agent: createMockAgent(),
