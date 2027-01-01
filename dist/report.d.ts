@@ -1,5 +1,5 @@
 /**
- * Generates human-readable and JSON reports
+ * Generates human-readable and JSON reports.
  */
 export interface SignedReport {
     report: any;
@@ -7,14 +7,18 @@ export interface SignedReport {
     timestamp: string;
 }
 /**
- * Signs evaluation result for reproducibility and tamper-proofing
- * Uses HMAC-SHA256 with secret key (capkit integration placeholder)
- * @param report - Raw report data
- * @param secretKey - HMAC secret (default: project-derived)
+ * Signs an evaluation result for reproducibility and tamper evidence.
+ *
+ * A caller must supply the signing key explicitly or through
+ * QUICKBENCH_SIGNING_KEY. Quickbench never ships a shared default secret.
  */
 export declare function signReport(report: any, secretKey?: string): Promise<SignedReport>;
 /**
- * Convenience: generate standalone report from results
+ * Verifies a signed report against the same caller-controlled secret.
+ */
+export declare function verifyReport(signed: SignedReport, secretKey?: string): boolean;
+/**
+ * Convenience: generate standalone report from results.
  */
 export declare function generateReport(result: any): string;
 //# sourceMappingURL=report.d.ts.map
