@@ -5,7 +5,7 @@ Stop guessing if your agent works. Run reproducible, sovereign evaluations **loc
 ## 🚀 Quick Start (2 minutes)
 
 ```bash
-npm install quickbench
+npm install github:iamGodofall/quickbench
 npm run demo
 ```
 
@@ -65,7 +65,7 @@ signature: abc123...
 ## 🛠️ Capkit Integration
 
 ```bash
-npm i capkit quickbench
+npm i github:iamGodofall/capkit github:iamGodofall/quickbench
 # Secure agent with capkit, eval with quickbench
 ```
 
