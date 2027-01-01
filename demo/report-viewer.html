@@ -37,8 +37,11 @@
   </details>
 
   <script>
-    fetch('../quickbench-report.json')
-      .then(r => r.json())
+    const loadReport = window.QUICKBENCH_REPORT
+      ? Promise.resolve(window.QUICKBENCH_REPORT)
+      : fetch('../quickbench-report.json').then(r => r.json());
+
+    loadReport
       .then(data => {
         const { report, signature, timestamp } = data;
         const scores = report.scores;

@@ -25,7 +25,7 @@ export interface Dataset {
  * @param path - Absolute or relative path to dataset file
  * @returns Validated dataset
  */
-export declare function loadDataset(path: string): Promise<Dataset>;
+export declare function loadDataset(filePath: string): Promise<Dataset>;
 /**
  * Returns built-in regional dataset (MVP: only en-global)
  * @param region - Dataset region code
